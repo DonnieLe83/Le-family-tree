@@ -1,0 +1,11 @@
+# Node 22 is required for node:sqlite. Dev dependencies must be installed so
+# `vite build` can run; `npm start` then serves the built files.
+[variables]
+NIXPACKS_NODE_VERSION = "22"
+NPM_CONFIG_PRODUCTION = "false"
+
+[phases.build]
+cmds = ["npm run build"]
+
+[start]
+cmd = "npm start"

@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { brand, brandMark } from '../shared/brand.js'
+import { resolveDbPath } from '../server/paths.js'
 import { describeKin } from '../shared/kinship.js'
 import { layoutTree } from '../shared/layout.js'
 import { cardTitle } from '../shared/names.js'
@@ -26,6 +27,19 @@ function title(id, ego = 'cuong') {
 function kin(ego, id) {
   return describeKin(seed.people, seed.relationships, ego, id)
 }
+
+test('database path follows Railway volume settings', () => {
+  const root = '/app'
+  assert.equal(resolveDbPath(root, {}), '/app/data/family.db')
+  assert.equal(
+    resolveDbPath(root, { RAILWAY_VOLUME_MOUNT_PATH: '/data' }),
+    '/data/family.db',
+  )
+  assert.equal(
+    resolveDbPath(root, { DB_PATH: '/tmp/custom.db', RAILWAY_VOLUME_MOUNT_PATH: '/data' }),
+    '/tmp/custom.db',
+  )
+})
 
 test('the app name lives in one config', () => {
   assert.equal(brand.name, 'Le Family Tree')
@@ -177,8 +191,11 @@ test('api persists edits and rejects a cycle', async () => {
   const base = `http://127.0.0.1:${port}`
 
   try {
-    const health = await fetch(`${base}/api/health`)
+    const health = await fetch(`${base}/health`)
     assert.equal(health.status, 200)
+    assert.equal((await health.json()).ok, true)
+    const apiHealth = await fetch(`${base}/api/health`)
+    assert.equal(apiHealth.status, 200)
 
     const stateRes = await fetch(`${base}/api/state`)
     const state = await stateRes.json()

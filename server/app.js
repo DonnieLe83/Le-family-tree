@@ -26,9 +26,11 @@ export function createApp({ dbPath, staticDir = null }) {
   const app = express()
   app.use(express.json({ limit: '3mb' }))
 
-  app.get('/api/health', (_req, res) => {
+  const health = (_req, res) => {
     res.json({ ok: true })
-  })
+  }
+  app.get('/health', health)
+  app.get('/api/health', health)
 
   app.get('/api/state', (_req, res) => {
     res.json(readState(db))

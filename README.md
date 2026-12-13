@@ -31,13 +31,22 @@ From the ··· menu you can export JSON, import JSON, or restore the sample. Th
 
 ## Hosting on Railway
 
-The production server is a single Node process: `npm start` serves `dist/` and the API together.
+Do not point Railway at a start command that only runs Vite. One Node process serves the built PWA and the API.
 
-1. Create a service from this repo. Nixpacks runs `npm run build`, then `npm start` (`railway.toml`).
-2. Add a persistent volume mounted at `/data`.
-3. Set `DB_PATH=/data/family.db`.
+Build command: `npm run build`  
+Start command: `npm start` (`NODE_ENV=production node server/index.js`)
 
-Without the volume, the database lives on the container disk and is wiped on the next deploy. `PORT` is provided by the host.
+`npm start` listens on `process.env.PORT` (Railway sets this) and binds `0.0.0.0`. Nixpacks uses Node 22 (`nixpacks.toml`) and installs dev dependencies so the Vite build can run. Health check: `GET /health`.
+
+Volume: mount a persistent volume at `/data`. Railway sets `RAILWAY_VOLUME_MOUNT_PATH` to that path. When `DB_PATH` is unset and that variable is present, the database file is `$RAILWAY_VOLUME_MOUNT_PATH/family.db`, which is `/data/family.db` for a volume mounted at `/data`. The sample family is inserted the first time that file is empty.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `PORT` | Set by Railway | HTTP port |
+| `RAILWAY_VOLUME_MOUNT_PATH` | Set by Railway when a volume is attached | Directory for `family.db` |
+| `DB_PATH` | No | Overrides the database file. Use `/data/family.db` if you want it explicit |
+
+Without the volume, the database sits on the container disk and is wiped on the next deploy.
 
 ## Sample
 
