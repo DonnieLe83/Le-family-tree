@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { brand, brandMark } from '../shared/brand.js'
 import { describeKin } from '../shared/kinship.js'
 import { layoutTree } from '../shared/layout.js'
 import { cardTitle } from '../shared/names.js'
@@ -25,6 +26,12 @@ function title(id, ego = 'cuong') {
 function kin(ego, id) {
   return describeKin(seed.people, seed.relationships, ego, id)
 }
+
+test('the app name lives in one config', () => {
+  assert.equal(brand.name, 'Le Family Tree')
+  assert.equal(brand.subtitle, 'Gia Phả Họ Lê')
+  assert.equal(brandMark(), 'LF')
+})
 
 test('seed covers the ten children and five of Ba', () => {
   assert.equal(seed.people.length, 26)

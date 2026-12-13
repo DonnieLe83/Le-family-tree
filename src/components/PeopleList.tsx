@@ -14,9 +14,10 @@ type Props = {
   focusId: string | null
   t: (key: CopyKey) => string
   onSelect: (id: string) => void
+  variant?: 'browse' | 'search'
 }
 
-export function PeopleList({ people, layout, labels, focusId, t, onSelect }: Props) {
+export function PeopleList({ people, layout, labels, focusId, t, onSelect, variant = 'browse' }: Props) {
   const [query, setQuery] = useState('')
   const byId = useMemo(() => new Map(people.map((person) => [person.id, person])), [people])
   const needle = query.trim().toLocaleLowerCase('vi')
@@ -26,6 +27,7 @@ export function PeopleList({ people, layout, labels, focusId, t, onSelect }: Pro
     const person = byId.get(card.personId)
     const label = labels.get(card.personId)
     if (!person || !label) continue
+    if (variant === 'search' && !needle) continue
     if (needle) {
       const hay = `${label.title} ${label.kicker} ${person.givenName} ${person.familyName} ${person.notes}`.toLocaleLowerCase(
         'vi',
@@ -39,17 +41,21 @@ export function PeopleList({ people, layout, labels, focusId, t, onSelect }: Pro
   const generations = [...groups.keys()].sort((a, b) => a - b)
 
   return (
-    <div className="list-view">
+    <div className="list-view" data-testid={variant === 'search' ? 'search-screen' : 'people-list'}>
       <label className="search">
         <span className="sr-only">{t('search')}</span>
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('search')}
+          placeholder={variant === 'search' ? t('searchLead') : t('search')}
           autoComplete="off"
+          autoFocus={variant === 'search'}
+          data-testid={variant === 'search' ? 'search-input' : 'people-search'}
         />
       </label>
-      {generations.length === 0 && <p className="empty-note">{needle ? t('noResults') : t('empty')}</p>}
+      {variant === 'search' && !needle && <p className="empty-note">{t('searchLead')}</p>}
+      {generations.length === 0 && needle && <p className="empty-note">{t('noResults')}</p>}
+      {generations.length === 0 && variant === 'browse' && !needle && <p className="empty-note">{t('empty')}</p>}
       {generations.map((generation) => (
         <section key={generation}>
           <h2 className="group-label">

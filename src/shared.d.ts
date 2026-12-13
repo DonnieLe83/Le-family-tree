@@ -1,3 +1,14 @@
+declare module '@shared/brand.js' {
+  export const brand: {
+    name: string
+    subtitle: string
+    description: string
+    themeColor: string
+    backgroundColor: string
+  }
+  export function brandMark(name?: string): string
+}
+
 declare module '@shared/kinship.js' {
   export function describeKin(
     people: unknown[],

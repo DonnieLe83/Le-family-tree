@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { brand, brandMark } from '@shared/brand.js'
 import { describeKin } from '@shared/kinship.js'
 import { cardTitle } from '@shared/names.js'
 import { layoutTree } from '@shared/layout.js'
@@ -11,6 +12,7 @@ import {
   savePerson,
   setFocus,
 } from './api'
+import { HomeScreen } from './components/HomeScreen'
 import { PeopleList } from './components/PeopleList'
 import { PersonForm } from './components/PersonForm'
 import { ProfileSheet } from './components/ProfileSheet'
@@ -19,7 +21,7 @@ import { useI18n, type CopyKey } from './i18n'
 import { linksFor } from './relatives'
 import type { FamilyState, PersonDraft } from './types'
 
-type Tab = 'tree' | 'list'
+type Tab = 'home' | 'tree' | 'people' | 'search'
 type FormState =
   | { mode: 'create'; parentIds: string[]; spouseIds: string[]; childIds: string[] }
   | { mode: 'edit'; id: string }
@@ -45,7 +47,7 @@ export function App() {
   const { lang, setLang, t, assumptions } = useI18n()
   const [state, setState] = useState<FamilyState | null>(null)
   const [loadError, setLoadError] = useState(false)
-  const [tab, setTab] = useState<Tab>('tree')
+  const [tab, setTab] = useState<Tab>('home')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [form, setForm] = useState<FormState | null>(null)
   const [more, setMore] = useState<'menu' | 'assumptions' | null>(null)
@@ -68,6 +70,10 @@ export function App() {
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    document.title = brand.name
+  }, [])
 
   useEffect(() => {
     const onPrompt = (event: Event) => {
@@ -156,7 +162,7 @@ export function App() {
   if (loadError && !state) {
     return (
       <div className="gate">
-        <div className="seal">Lê</div>
+        <div className="seal">{brandMark()}</div>
         <p>{t('loadError')}</p>
         <button type="button" className="btn primary" onClick={() => void load()}>
           {t('retry')}
@@ -168,7 +174,7 @@ export function App() {
   if (!state || !layout) {
     return (
       <div className="gate">
-        <div className="seal">Lê</div>
+        <div className="seal">{brandMark()}</div>
         <p>{t('loading')}</p>
       </div>
     )
@@ -186,16 +192,13 @@ export function App() {
   return (
     <div className="app">
       <header className="header">
-        <div className="brand">
-          <div className="seal" aria-hidden="true">Lê</div>
+        <button type="button" className="brand" onClick={() => setTab('home')}>
+          <div className="seal" aria-hidden="true">{brandMark()}</div>
           <div className="brand-text">
-            <p className="brand-kicker">{t('brandKicker')}</p>
-            <h1>{t('brandTitle')}</h1>
-            <p className="stats">
-              {state.people.length} {t('peopleCount')} · {generations} {t('genCount')}
-            </p>
+            <p className="brand-name">{brand.name}</p>
+            <p className="brand-kicker">{brand.subtitle}</p>
           </div>
-        </div>
+        </button>
         <div className="header-actions">
           <div className="lang" role="group" aria-label={t('language')}>
             <button type="button" className={lang === 'vi' ? 'on' : ''} onClick={() => setLang('vi')}>
@@ -212,7 +215,22 @@ export function App() {
       </header>
       {banner && <p className="banner">{banner}</p>}
       <main className="main">
-        {tab === 'tree' ? (
+        {tab === 'home' && (
+          <HomeScreen
+            people={state.people}
+            lineage={layout.lineage}
+            labels={labels}
+            focusId={state.focusPersonId}
+            memberCount={state.people.length}
+            generations={generations}
+            t={t}
+            onSelect={setSelectedId}
+            onOpenTree={() => setTab('tree')}
+            onOpenPeople={() => setTab('people')}
+            onAdd={() => setForm({ mode: 'create', parentIds: [], spouseIds: [], childIds: [] })}
+          />
+        )}
+        {tab === 'tree' && (
           <>
             {hint && (
               <div className="hint">
@@ -240,8 +258,20 @@ export function App() {
               onSelect={setSelectedId}
             />
           </>
-        ) : (
+        )}
+        {tab === 'people' && (
           <PeopleList
+            people={state.people}
+            layout={layout}
+            labels={labels}
+            focusId={state.focusPersonId}
+            t={t}
+            onSelect={setSelectedId}
+          />
+        )}
+        {tab === 'search' && (
+          <PeopleList
+            variant="search"
             people={state.people}
             layout={layout}
             labels={labels}
@@ -252,22 +282,30 @@ export function App() {
         )}
       </main>
       <nav className="nav">
-        <button type="button" className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>
-          <NavIcon tree />
+        <button type="button" className={tab === 'home' ? 'on' : ''} data-testid="tab-home" onClick={() => setTab('home')}>
+          <NavIcon kind="home" />
+          {t('home')}
+        </button>
+        <button type="button" className={tab === 'tree' ? 'on' : ''} data-testid="tab-tree" onClick={() => setTab('tree')}>
+          <NavIcon kind="tree" />
           {t('tree')}
+        </button>
+        <button type="button" className={tab === 'people' ? 'on' : ''} data-testid="tab-people" onClick={() => setTab('people')}>
+          <NavIcon kind="people" />
+          {t('list')}
+        </button>
+        <button type="button" className={tab === 'search' ? 'on' : ''} data-testid="tab-search" onClick={() => setTab('search')}>
+          <NavIcon kind="search" />
+          {t('searchTab')}
         </button>
         <button
           type="button"
-          className="add-btn"
           data-testid="add-person"
           aria-label={t('add')}
           onClick={() => setForm({ mode: 'create', parentIds: [], spouseIds: [], childIds: [] })}
         >
-          +
-        </button>
-        <button type="button" className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>
-          <NavIcon />
-          {t('list')}
+          <NavIcon kind="add" />
+          {t('addShort')}
         </button>
       </nav>
 
@@ -460,20 +498,15 @@ export function App() {
   )
 }
 
-function NavIcon({ tree = false }: { tree?: boolean }) {
+function NavIcon({ kind }: { kind: 'home' | 'tree' | 'people' | 'search' | 'add' }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
   return (
     <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-      {tree ? (
-        <path
-          d="M12 3v5M12 8H6.5M12 8h5.5M6.5 8v4.5M17.5 8v4.5M6.5 12.5H4M6.5 12.5h3M17.5 12.5H16M17.5 12.5H20M4 12.5V17M9.5 12.5V17M16 12.5V17M20 12.5V17"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-      ) : (
-        <path d="M5 7h14M5 12h14M5 17h10" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      )}
+      {kind === 'home' && <path {...common} d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" />}
+      {kind === 'tree' && <path {...common} d="M12 3v5M12 8H7M12 8h5M7 8v4M17 8v4M7 12H4.5M7 12h3M17 12h-2.5M17 12H19.5M4.5 12v5M10 12v5M14.5 12v5M19.5 12v5" />}
+      {kind === 'people' && <path {...common} d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM16.5 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3.5 19.5v-1.2A3.3 3.3 0 0 1 6.8 15h2.4a3.3 3.3 0 0 1 3.3 3.3v1.2M14 15.2h1.2a3 3 0 0 1 3 3V19.5" />}
+      {kind === 'search' && <path {...common} d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-3.5-3.5" />}
+      {kind === 'add' && <path {...common} d="M12 5v14M5 12h14" />}
     </svg>
   )
 }

@@ -1,8 +1,12 @@
-# Gia phả họ Lê
+# Le Family Tree
 
-A mobile-friendly family register for the Lê family. People are cards on a pannable tree, couples sit side by side, and each profile shows the Vietnamese kinship term from a chosen “me” person (Cường by default).
+Gia Phả Họ Lê — a phone-friendly family register. The product name lives in one place, `shared/brand.js` (`brand.name`). The header, page title, and PWA manifest all read it. After changing the name, refresh the icon:
 
-The register is bilingual (Vietnamese and English). Names stay in Vietnamese. Southern birth-order custom is built in: the eldest child is thứ 2, the next is thứ 3, so a card can read **Ông 2 Phấn** or **Chú 7**.
+```bash
+node scripts/make-icons.mjs
+```
+
+People are cards on a pannable tree. Couples sit side by side. Each profile shows the Vietnamese kinship term from a chosen “me” person (Cường by default). The interface is bilingual. Names stay in Vietnamese. In the southern birth-order custom the eldest child is thứ 2, so a card can read **Ông 2 Phấn** or **Chú 7**.
 
 ## Run
 
@@ -12,18 +16,28 @@ npm test
 npm run dev
 ```
 
-Open http://localhost:5173. The API and SQLite database run on port 8787; Vite proxies `/api` to it.
+Open http://localhost:5173. Vite proxies `/api` to the API on port 8787.
 
-Production, including the installable PWA:
+One Node process serves the built app and the API:
 
 ```bash
 npm run build
 npm start
 ```
 
-Then open http://localhost:8787. Data is stored in `data/family.db` and survives restarts. There is no login yet — treat a shared deployment as a private family server.
+Then open http://localhost:8787. It listens on `PORT` (default 8787). The SQLite file is `DB_PATH`, or `data/family.db` when that variable is unset.
 
-From the ··· menu you can export JSON, import JSON, or restore the sample.
+From the ··· menu you can export JSON, import JSON, or restore the sample. There is no login yet — treat a shared deployment as a private family server.
+
+## Hosting on Railway
+
+The production server is a single Node process: `npm start` serves `dist/` and the API together.
+
+1. Create a service from this repo. Nixpacks runs `npm run build`, then `npm start` (`railway.toml`).
+2. Add a persistent volume mounted at `/data`.
+3. Set `DB_PATH=/data/family.db`.
+
+Without the volume, the database lives on the container disk and is wiped on the next deploy. `PORT` is provided by the host.
 
 ## Sample
 

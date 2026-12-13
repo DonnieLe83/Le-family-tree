@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
+import { brandMark } from '../shared/brand.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'public', 'icons')
@@ -45,36 +46,55 @@ function png(width, height, rgba) {
   ])
 }
 
-function seal(size) {
+const GLYPHS = {
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  G: ['01111', '10000', '10000', '10111', '10001', '10001', '01110'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+}
+
+function icon(size, letters) {
   const pixels = Buffer.alloc(size * size * 4)
-  const center = (size - 1) / 2
-  const set = (x, y, r, g, b, a = 255) => {
+  const set = (x, y, r, g, b) => {
+    if (x < 0 || y < 0 || x >= size || y >= size) return
     const i = (y * size + x) * 4
     pixels[i] = r
     pixels[i + 1] = g
     pixels[i + 2] = b
-    pixels[i + 3] = a
+    pixels[i + 3] = 255
   }
   for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const dx = x - center
-      const dy = y - center
-      const dist = Math.hypot(dx, dy)
-      const radius = size * 0.5
-      if (dist > radius - 1) {
-        set(x, y, 0, 0, 0, 0)
-        continue
-      }
-      const outer = size * 0.38
-      const inner = size * 0.31
-      const ring = dist > inner && dist < outer
-      if (ring) set(x, y, 231, 194, 122)
-      else set(x, y, 42, 33, 27)
-    }
+    for (let x = 0; x < size; x += 1) set(x, y, 28, 36, 48)
   }
+  const glyphW = 5
+  const glyphH = 7
+  const scale = Math.round(size / 14)
+  const gap = Math.round(scale * 0.7)
+  const textW = letters.length * glyphW * scale + (letters.length - 1) * gap
+  const textH = glyphH * scale
+  const originX = Math.round((size - textW) / 2)
+  const originY = Math.round((size - textH) / 2)
+  letters.split('').forEach((letter, index) => {
+    const rows = GLYPHS[letter] || GLYPHS.L
+    const ox = originX + index * (glyphW * scale + gap)
+    rows.forEach((row, ry) => {
+      ;[...row].forEach((bit, rx) => {
+        if (bit !== '1') return
+        for (let dy = 0; dy < scale; dy += 1) {
+          for (let dx = 0; dx < scale; dx += 1) set(ox + rx * scale + dx, originY + ry * scale + dy, 247, 244, 238)
+        }
+      })
+    })
+  })
   return png(size, size, pixels)
 }
 
-fs.writeFileSync(path.join(outDir, 'icon-192.png'), seal(192))
-fs.writeFileSync(path.join(outDir, 'icon-512.png'), seal(512))
+const mark = brandMark().slice(0, 2)
+
+fs.writeFileSync(path.join(outDir, 'icon-192.png'), icon(192, mark))
+fs.writeFileSync(path.join(outDir, 'icon-512.png'), icon(512, mark))
 console.log('wrote icons')

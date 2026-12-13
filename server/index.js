@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { brand } from '../shared/brand.js'
 import { createApp } from './app.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -9,5 +10,5 @@ const { app } = createApp({ dbPath, staticDir })
 const port = Number(process.env.PORT || 8787)
 
 app.listen(port, '0.0.0.0', () => {
-  console.log(`Gia phả listening on http://localhost:${port}`)
+  console.log(`${brand.name} listening on http://localhost:${port}`)
 })
