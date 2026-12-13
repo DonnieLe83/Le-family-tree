@@ -65,7 +65,11 @@ export function ProfileSheet({
           <h2 id="profile-title">{label.title}</h2>
           {showLegal && <p className="full-name">{legal}</p>}
           {!person.givenName && <p className="full-name">{t('nameUnknown')}</p>}
-          <p className="rel-vi">{label.kinVi}</p>
+          {label.kinVi &&
+            label.title.toLocaleLowerCase('vi') !== label.kinVi.toLocaleLowerCase('vi') &&
+            !label.title.toLocaleLowerCase('vi').startsWith(`${label.kinVi.toLocaleLowerCase('vi')} `) && (
+              <p className="rel-vi">{label.kinVi}</p>
+            )}
           <p className="rel-en">{label.kinEn}</p>
         </div>
         <div className="pills">

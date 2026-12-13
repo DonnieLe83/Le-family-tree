@@ -34,7 +34,22 @@ test('the app name lives in one config', () => {
 })
 
 test('seed covers the ten children and five of Ba', () => {
-  assert.equal(seed.people.length, 26)
+  assert.equal(seed.people.length, 31)
+  assert.equal(seed.people.some((item) => item.id.startsWith('child-')), false)
+  const baChildren = seed.relationships
+    .filter((rel) => rel.type === 'parent' && rel.a === 'ba')
+    .map((rel) => person(rel.b))
+    .sort((a, b) => a.birthOrder - b.birthOrder)
+  assert.deepEqual(
+    baChildren.map((item) => [item.birthOrder, item.givenName, item.gender]),
+    [
+      [2, 'Tuấn', 'male'],
+      [3, 'Tri', 'male'],
+      [4, 'Yến', 'female'],
+      [5, 'Thuỳ', 'female'],
+      [6, 'Cường', 'male'],
+    ],
+  )
   assert.equal(seed.focusPersonId, 'cuong')
   const children = seed.relationships.filter((rel) => rel.type === 'parent' && rel.a === 'ong-co')
   assert.equal(children.length, 10)
@@ -42,9 +57,8 @@ test('seed covers the ten children and five of Ba', () => {
     .map((rel) => person(rel.b).birthOrder)
     .sort((a, b) => a - b)
   assert.deepEqual(orders, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
-  const baChildren = seed.relationships.filter((rel) => rel.type === 'parent' && rel.a === 'ba')
   assert.equal(baChildren.length, 5)
-  assert.equal(seed.relationships.filter((rel) => rel.type === 'spouse').length, 4)
+  assert.equal(seed.relationships.filter((rel) => rel.type === 'spouse').length, 5)
 })
 
 test('calling titles from Cuong', () => {
@@ -59,12 +73,25 @@ test('calling titles from Cuong', () => {
   assert.equal(title('phu'), 'Thím Phú')
   assert.equal(title('trinh'), 'Thím Trinh')
   assert.equal(title('nguyet'), 'Thím Nguyệt')
-  assert.equal(title('tuan'), 'Lê Tuấn')
+  assert.equal(title('tuan'), 'Anh Hai Tuấn')
+  assert.equal(title('tri'), 'Anh Ba Tri')
+  assert.equal(title('yen'), 'Chị Tư Yến')
+  assert.equal(title('thuy'), 'Chị Năm Thuỳ')
   assert.equal(title('ha'), 'Hà')
   assert.equal(title('cuong'), 'Lê Cường')
   assert.equal(title('an'), 'Lê Ân')
   assert.equal(title('thai-an'), 'Lê Thái Ân')
-  assert.equal(title('child-1'), 'Chưa rõ tên')
+  assert.equal(title('trung'), 'Lê Trung')
+  assert.equal(title('khai'), 'Lê Khải')
+  assert.equal(title('nguyen'), 'Cao Nguyên')
+  assert.equal(title('nghia'), 'Cao Nghĩa')
+  assert.equal(kin('cuong', 'trung').vi, 'Cháu trai')
+  assert.equal(kin('cuong', 'khai').vi, 'Cháu trai')
+  assert.equal(kin('cuong', 'nguyen').vi, 'Cháu trai')
+  assert.equal(kin('cuong', 'nghia').vi, 'Cháu trai')
+  assert.equal(kin('cuong', 'son').vi, 'Anh rể')
+  assert.equal(kin('cuong', 'ha').vi, 'Chị dâu')
+  assert.equal(title('cuong', 'tuan'), 'Em Sáu Cường')
 
   assert.equal(kin('cuong', 'ong-02').vi, 'Ông nội')
   assert.equal(kin('cuong', 'ong-02').en, 'Paternal grandfather')
@@ -72,7 +99,6 @@ test('calling titles from Cuong', () => {
   assert.equal(kin('cuong', 'ba').en, 'Father')
   assert.equal(kin('cuong', 'chu-7').vi, 'Chú')
   assert.equal(kin('cuong', 'an').en, 'Nephew')
-  assert.equal(kin('cuong', 'ha').vi, 'Chị/em dâu')
   assert.equal(kin('cuong', 'cuong').vi, 'Tôi')
   assert.equal(kin('tuan', 'ha').vi, 'Vợ')
   assert.equal(kin('an', 'ha').vi, 'Má')
@@ -156,7 +182,7 @@ test('api persists edits and rejects a cycle', async () => {
 
     const stateRes = await fetch(`${base}/api/state`)
     const state = await stateRes.json()
-    assert.equal(state.people.length, 26)
+    assert.equal(state.people.length, 31)
     assert.equal(state.focusPersonId, 'cuong')
     assert.equal(
       cardTitle(
@@ -226,7 +252,7 @@ test('api persists edits and rejects a cycle', async () => {
 
     const resetRes = await fetch(`${base}/api/reset`, { method: 'POST' })
     const reset = await resetRes.json()
-    assert.equal(reset.people.length, 26)
+    assert.equal(reset.people.length, 31)
     assert.equal(reset.focusPersonId, 'cuong')
   } finally {
     await new Promise((resolve) => server.close(resolve))

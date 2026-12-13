@@ -45,8 +45,7 @@ The seed is editable. Assumptions are listed in the app under **Giả định c�
 
 - Ông cố (name unknown) has 10 children. Because the eldest is thứ 2, they are numbered Ông 2 through Ông 11.
 - Ông 2 Phấn is Cường’s paternal grandfather. Four living children are recorded: Ba, Chú 7 (wife Phú), Chú Khả (wife Trinh), and Chú Chính (wife Nguyệt).
-- Ba has five children. Tuấn (wife Hà) and Cường are known; the other three are placeholders.
-- Tuấn and Hà have two sons, Lê Ân and Lê Thái Ân.
+- Ba has five children, thứ 2 through thứ 6: Lê Tuấn (Hà; sons Lê Ân and Lê Thái Ân), Lê Tri (wife unknown; sons Lê Trung and Lê Khải), Lê Yến (Cao Sơn; sons Cao Nguyên and Cao Nghĩa), Lê Thuỳ, and Lê Cường, the youngest.
 - No birth years were provided. Spouses, genders of the unknown great-uncles, and sibling order are assumptions.
 
 Set **Xem họ từ người này** on a profile to retitle the whole tree from that person.

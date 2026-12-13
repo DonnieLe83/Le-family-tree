@@ -112,7 +112,9 @@ export function App() {
         : { key: 'relative', honorificVi: null, vi: 'Họ', en: 'Relative' }
       const title = cardTitle(person, kin, lang)
       const raw = lang === 'vi' ? kin.vi : kin.en
-      const kicker = raw.toLocaleLowerCase('vi') === title.toLocaleLowerCase('vi') ? '' : raw
+      const heading = title.toLocaleLowerCase('vi')
+      const kinship = raw.toLocaleLowerCase('vi')
+      const kicker = heading === kinship || heading.startsWith(`${kinship} `) ? '' : raw
       map.set(person.id, { title, kicker, kinVi: kin.vi, kinEn: kin.en })
     }
     return map

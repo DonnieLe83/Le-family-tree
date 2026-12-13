@@ -257,17 +257,17 @@ const assumptions = {
   vi: [
     'Ông cố có 10 người con. Con trưởng là thứ 2 (Phấn), nên người út là thứ 11. Ông 3 đến Ông 11 chưa rõ tên và đang giả định là con trai, họ Lê.',
     'Ông 2 Phấn có 4 người con còn sống được ghi: Ba, Chú 7, Chú Khả và Chú Chính. Chỉ Chú 7 có số 7. Ba được xếp là anh vì các em được gọi là Chú, không phải Bác.',
-    'Phú, Trinh, Nguyệt và Hà được giả định là vợ. Họ của họ chưa rõ. Tên Trinh giữ nguyên vì chưa rõ dấu.',
-    'Ba có 5 người con. Đã rõ Tuấn và Cường; ba người còn lại là chỗ trống. Cường được giả định là một trong năm. Tuấn đang xếp trước Cường vì được kể trước — thứ tự thật chưa rõ.',
-    'Tuấn và Hà có hai con trai, Lê Ân và Lê Thái Ân. Ai lớn hơn chưa được xác nhận.',
+    'Phú, Trinh và Nguyệt được giả định là vợ. Họ của họ chưa rõ. Tên Trinh giữ nguyên vì chưa rõ dấu. Hà là vợ của Tuấn; họ của Hà chưa rõ.',
+    'Ba có 5 người con, thứ 2 đến thứ 6: Lê Tuấn (Hà; con Lê Ân, Lê Thái Ân), Lê Tri (vợ chưa rõ; con Lê Trung, Lê Khải), Lê Yến (Cao Sơn; con Cao Nguyên, Cao Nghĩa), Lê Thuỳ, và Lê Cường — con út, chủ gia phả.',
+    'Thứ tự giữa các cặp con trai (Ân với Thái Ân, Trung với Khải, Nguyên với Nghĩa) chưa được xác nhận; đang xếp theo thứ tự được kể.',
     'Chưa có năm sinh nào, vì chưa được cung cấp.',
   ],
   en: [
     'Ông cố has 10 children. The eldest is thứ 2 (Phấn), so the youngest is thứ 11. Ông 3 through Ông 11 are unnamed and assumed to be sons named Lê.',
     'Ông 2 Phấn has four living children recorded: Ba, Chú 7, Chú Khả, and Chú Chính. Only Chú 7 has the number 7. Ba is treated as their older brother because they are called Chú, not Bác.',
-    'Phú, Trinh, Nguyệt, and Hà are assumed to be wives. Their family names are unknown. Trinh is spelled without an added tone mark.',
-    'Ba has five children. Tuấn and Cường are known; the other three are placeholders. Cường is assumed to be one of the five. Tuấn is listed before Cường because he was named first — the real order is unknown.',
-    'Tuấn and Hà have two sons, Lê Ân and Lê Thái Ân. Who is older is unconfirmed.',
+    "Phú, Trinh, and Nguyệt are assumed to be wives. Their family names are unknown. Trinh is spelled without an added tone mark. Hà is Tuấn's wife; her family name is unknown.",
+    "Ba's five children, thứ 2 through thứ 6: Lê Tuấn (Hà; sons Lê Ân and Lê Thái Ân), Lê Tri (wife unknown; sons Lê Trung and Lê Khải), Lê Yến (Cao Sơn; sons Cao Nguyên and Cao Nghĩa), Lê Thuỳ, and Lê Cường, the youngest and the owner.",
+    'Who is older within each pair of sons (Ân and Thái Ân, Trung and Khải, Nguyên and Nghĩa) is unconfirmed; they are listed in the order given.',
     'No birth years are filled in, because none were provided.',
   ],
 }

@@ -173,10 +173,11 @@ export function buildSeed() {
       givenName: 'Tuấn',
       familyName: 'Lê',
       gender: 'male',
-      displayOrder: 1,
+      birthOrder: 2,
+      displayOrder: 2,
       notes: note(
-        'Con của Ba, anh em với Cường. Giả định Hà là vợ. Thứ tự so với Cường chưa rõ — Tuấn đang xếp trước vì được kể trước.',
-        "Ba's child and Cuong's sibling. Hà is assumed to be his wife. Who is older is unknown — Tuấn is listed first because he was named first.",
+        'Con trưởng của Ba, thứ 2. Vợ là Hà. Họ của Hà chưa rõ.',
+        "Ba's eldest child, thứ 2. Married to Hà. Hà's family name is unknown.",
       ),
     }),
     blank({
@@ -184,8 +185,54 @@ export function buildSeed() {
       givenName: 'Hà',
       gender: 'female',
       notes: note(
-        'Giả định là vợ của Tuấn. Họ chưa rõ.',
-        'Assumed wife of Tuấn. Family name unknown.',
+        'Vợ của Tuấn. Họ chưa rõ.',
+        "Tuấn's wife. Family name unknown.",
+      ),
+    }),
+    blank({
+      id: 'tri',
+      givenName: 'Tri',
+      familyName: 'Lê',
+      gender: 'male',
+      birthOrder: 3,
+      displayOrder: 3,
+      notes: note(
+        'Con thứ 3 của Ba. Vợ chưa rõ. Hai con trai: Lê Trung và Lê Khải. Giữ nguyên chính tả Tri vì chưa rõ dấu.',
+        "Ba's third child, thứ 3. Wife unknown. Two sons: Lê Trung and Lê Khải. Spelled Tri, without an added tone mark.",
+      ),
+    }),
+    blank({
+      id: 'yen',
+      givenName: 'Yến',
+      familyName: 'Lê',
+      gender: 'female',
+      birthOrder: 4,
+      displayOrder: 4,
+      notes: note(
+        'Con gái thứ 4 của Ba. Chồng là Cao Sơn (Sơn Cao). Hai con trai: Cao Nguyên và Cao Nghĩa.',
+        "Ba's daughter, thứ 4. Married to Cao Sơn (also written Sơn Cao). Two sons: Cao Nguyên and Cao Nghĩa.",
+      ),
+    }),
+    blank({
+      id: 'son',
+      givenName: 'Sơn',
+      familyName: 'Cao',
+      gender: 'male',
+      notes: note(
+        'Chồng của Yến. Cũng viết là Sơn Cao. Họ Cao.',
+        "Yến's husband. Also written Sơn Cao. Family name Cao.",
+      ),
+    }),
+    blank({
+      id: 'thuy',
+      givenName: 'Thuỳ',
+      familyName: 'Lê',
+      gender: 'female',
+      birthOrder: 5,
+      displayOrder: 5,
+      notes: note(
+        'Con gái thứ 5 của Ba. Chồng và con chưa được ghi.',
+        "Ba's daughter, thứ 5. No spouse or children recorded yet.",
       ),
     }),
     blank({
@@ -193,10 +240,11 @@ export function buildSeed() {
       givenName: 'Cường',
       familyName: 'Lê',
       gender: 'male',
-      displayOrder: 2,
+      birthOrder: 6,
+      displayOrder: 6,
       notes: note(
-        'Chủ gia phả (Cuong Le). Giả định là một trong 5 người con của Ba. Thứ tự trong anh chị em chưa rõ.',
-        "Owner of this register (Cuong Le). Assumed to be one of Ba's five children. Birth order among the siblings is unknown.",
+        'Chủ gia phả (Cuong Le). Con út của Ba, thứ 6.',
+        "Owner of this register (Cuong Le). Ba's youngest child, thứ 6.",
       ),
     }),
   )
@@ -210,25 +258,64 @@ export function buildSeed() {
   rel('spouse', 'chu-chinh', 'nguyet')
   rel('parent', 'ba', 'tuan')
   rel('spouse', 'tuan', 'ha')
+  rel('parent', 'ba', 'tri')
+  rel('parent', 'ba', 'yen')
+  rel('spouse', 'yen', 'son')
+  rel('parent', 'ba', 'thuy')
   rel('parent', 'ba', 'cuong')
 
-  for (let i = 1; i <= 3; i += 1) {
-    const id = `child-${i}`
-    people.push(
-      blank({
-        id,
-        familyName: 'Lê',
-        gender: 'unknown',
-        displayOrder: 2 + i,
-        placeholder: true,
-        notes: note(
-          'Một trong 5 người con của Ba. Tên, giới và thứ tự chưa rõ.',
-          "One of Ba's five children. Name, gender, and order are unknown.",
-        ),
-      }),
-    )
-    rel('parent', 'ba', id)
-  }
+  people.push(
+    blank({
+      id: 'trung',
+      givenName: 'Trung',
+      familyName: 'Lê',
+      gender: 'male',
+      displayOrder: 1,
+      notes: note(
+        'Con trai của Tri. Mẹ chưa được ghi. Thứ tự so với Lê Khải chưa rõ — Trung đang xếp trước.',
+        "Tri's son. Mother not recorded. Order relative to Lê Khải is unknown — Trung is listed first.",
+      ),
+    }),
+    blank({
+      id: 'khai',
+      givenName: 'Khải',
+      familyName: 'Lê',
+      gender: 'male',
+      displayOrder: 2,
+      notes: note(
+        'Con trai của Tri. Mẹ chưa được ghi.',
+        "Tri's son. Mother not recorded.",
+      ),
+    }),
+    blank({
+      id: 'nguyen',
+      givenName: 'Nguyên',
+      familyName: 'Cao',
+      gender: 'male',
+      displayOrder: 1,
+      notes: note(
+        'Con trai của Yến và Cao Sơn. Thứ tự so với Cao Nghĩa chưa rõ — Nguyên đang xếp trước.',
+        "Son of Yến and Cao Sơn. Order relative to Cao Nghĩa is unknown — Nguyên is listed first.",
+      ),
+    }),
+    blank({
+      id: 'nghia',
+      givenName: 'Nghĩa',
+      familyName: 'Cao',
+      gender: 'male',
+      displayOrder: 2,
+      notes: note(
+        'Con trai của Yến và Cao Sơn.',
+        'Son of Yến and Cao Sơn.',
+      ),
+    }),
+  )
+  rel('parent', 'tri', 'trung')
+  rel('parent', 'tri', 'khai')
+  rel('parent', 'yen', 'nguyen')
+  rel('parent', 'son', 'nguyen')
+  rel('parent', 'yen', 'nghia')
+  rel('parent', 'son', 'nghia')
 
   people.push(
     blank({
