@@ -286,6 +286,63 @@ function greatPiblingTerm(ctx, grandparentId, otherId) {
   return kin({ key: 'great-pibling', vi: 'Anh chị em của ông bà', en: "Grandparent's sibling" })
 }
 
+/**
+ * Parent's cousins on the paternal side: children of a sibling of ego's paternal
+ * grandparent (e.g. children of Ông 2 Phấn's brothers). Returns the grandparent
+ * they descend from, or null.
+ */
+function parentCousinVia(ctx, egoId, otherId) {
+  for (const otherParent of parentsOf(ctx, otherId)) {
+    for (const egoParent of parentsOf(ctx, egoId)) {
+      if (genderOf(ctx, egoParent) === 'female') continue
+      for (const grandparentId of parentsOf(ctx, egoParent)) {
+        if (genderOf(ctx, grandparentId) === 'female') continue
+        if (isSibling(ctx, grandparentId, otherParent)) return grandparentId
+      }
+    }
+  }
+  return null
+}
+
+/** Children of parent's cousins (same generation as ego). */
+function parentCousinChildVia(ctx, egoId, otherId) {
+  for (const otherParent of parentsOf(ctx, otherId)) {
+    if (parentCousinVia(ctx, egoId, otherParent)) return otherParent
+  }
+  return null
+}
+
+function parentCousinTerm(ctx, egoId, otherId) {
+  const gender = genderOf(ctx, otherId)
+  if (gender === 'female') {
+    return kin({ key: 'parent-cousin-aunt', honorificVi: 'cô', vi: 'Cô', en: "Aunt (dad's cousin)" })
+  }
+  if (gender === 'male') {
+    // Bác only when known to be older than ego's father; otherwise Chú.
+    for (const egoParent of parentsOf(ctx, egoId)) {
+      if (genderOf(ctx, egoParent) === 'female') continue
+      if (olderFlag(ctx, otherId, egoParent) === 'older') {
+        return kin({ key: 'parent-cousin-uncle', honorificVi: 'bác', vi: 'Bác', en: "Uncle (dad's cousin)" })
+      }
+    }
+    return kin({ key: 'parent-cousin-uncle', honorificVi: 'chú', vi: 'Chú', en: "Uncle (dad's cousin)" })
+  }
+  return kin({ key: 'parent-cousin', vi: 'Anh chị em họ của ba', en: "Dad's cousin" })
+}
+
+function parentCousinChildTerm(ctx, egoId, otherId) {
+  const gender = genderOf(ctx, otherId)
+  const age = olderFlag(ctx, otherId, egoId)
+  if (age === 'older' && gender === 'male') {
+    return kin({ key: 'cousin', honorificVi: 'anh', vi: 'Anh họ', en: 'Older male cousin' })
+  }
+  if (age === 'older' && gender === 'female') {
+    return kin({ key: 'cousin', honorificVi: 'chị', vi: 'Chị họ', en: 'Older female cousin' })
+  }
+  if (age === 'younger') return kin({ key: 'cousin', honorificVi: 'em', vi: 'Em họ', en: 'Younger cousin' })
+  return kin({ key: 'cousin', vi: 'Anh/chị/em họ', en: 'Cousin' })
+}
+
 function blood(ctx, egoId, otherId) {
   if (!egoId || !otherId || egoId === otherId) return null
 
@@ -337,6 +394,9 @@ function blood(ctx, egoId, otherId) {
   for (const grandparentId of grandparents) {
     if (isSibling(ctx, grandparentId, otherId)) return greatPiblingTerm(ctx, grandparentId, otherId)
   }
+
+  if (parentCousinVia(ctx, egoId, otherId)) return parentCousinTerm(ctx, egoId, otherId)
+  if (parentCousinChildVia(ctx, egoId, otherId)) return parentCousinChildTerm(ctx, egoId, otherId)
 
   return null
 }

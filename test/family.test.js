@@ -277,3 +277,61 @@ test('api persists edits and rejects a cycle', async () => {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test("father's cousins (children of grandfather's siblings) and their families", () => {
+  const base = {
+    familyName: 'Lê',
+    givenName: '',
+    birthYear: null,
+    deathYear: null,
+    birthOrder: null,
+    ageOrder: null,
+    displayOrder: null,
+    honorific: null,
+    notes: '',
+    placeholder: false,
+    photo: null,
+  }
+  const people = [
+    { ...base, id: 'me', gender: 'male', givenName: 'Cường', birthOrder: 6 },
+    { ...base, id: 'dad', gender: 'male' },
+    { ...base, id: 'grandpa', gender: 'male', givenName: 'Phấn', birthOrder: 2 },
+    { ...base, id: 'granduncle', gender: 'male', birthOrder: 6 },
+    { ...base, id: 'great', gender: 'male' },
+    { ...base, id: 'lien', gender: 'female', givenName: 'Liên', birthOrder: 2 },
+    { ...base, id: 'nguyen', gender: 'male', givenName: 'Nguyện', birthOrder: 6 },
+    { ...base, id: 'thuy', gender: 'female', givenName: 'Thuý' },
+    { ...base, id: 'ti', gender: 'male', givenName: 'Tí' },
+    { ...base, id: 'lien-husband', gender: 'male', givenName: 'Chồng' },
+    { ...base, id: 'nguyen-wife', gender: 'female', givenName: 'Vợ' },
+    { ...base, id: 'lien-son', gender: 'male', givenName: 'Con' },
+    { ...base, id: 'ti-daughter', gender: 'female', givenName: 'Gái' },
+  ]
+  const relationships = [
+    { id: '1', type: 'parent', a: 'dad', b: 'me' },
+    { id: '2', type: 'parent', a: 'grandpa', b: 'dad' },
+    { id: '7', type: 'parent', a: 'great', b: 'grandpa' },
+    { id: '8', type: 'parent', a: 'great', b: 'granduncle' },
+    ...['lien', 'nguyen', 'thuy', 'ti'].map((id, i) => ({ id: 'c' + i, type: 'parent', a: 'granduncle', b: id })),
+    { id: '3', type: 'parent', a: 'lien', b: 'lien-son' },
+    { id: '4', type: 'parent', a: 'ti', b: 'ti-daughter' },
+    { id: '5', type: 'spouse', a: 'lien', b: 'lien-husband' },
+    { id: '6', type: 'spouse', a: 'nguyen', b: 'nguyen-wife' },
+  ]
+  const t = (id) => cardTitle(people.find((p) => p.id === id), describeKin(people, relationships, 'me', id), 'vi')
+  assert.equal(t('granduncle'), 'Ông 6')
+  assert.equal(t('lien'), 'Cô 2 Liên')
+  assert.equal(t('nguyen'), 'Chú 6 Nguyện')
+  assert.equal(t('thuy'), 'Cô Thuý')
+  assert.equal(t('ti'), 'Chú Tí')
+  assert.equal(describeKin(people, relationships, 'me', 'lien').en, "Aunt (dad's cousin)")
+  assert.equal(describeKin(people, relationships, 'me', 'nguyen').en, "Uncle (dad's cousin)")
+  assert.equal(describeKin(people, relationships, 'me', 'lien-husband').vi, 'Dượng')
+  assert.equal(describeKin(people, relationships, 'me', 'nguyen-wife').vi, 'Thím')
+  assert.equal(describeKin(people, relationships, 'me', 'lien-son').vi, 'Anh/chị/em họ')
+  assert.equal(describeKin(people, relationships, 'me', 'ti-daughter').vi, 'Anh/chị/em họ')
+
+  // Known older than the father -> Bác
+  const older = people.map((p) => (p.id === 'dad' ? { ...p, birthYear: 1960 } : p.id === 'nguyen' ? { ...p, birthYear: 1950 } : p))
+  assert.equal(describeKin(older, relationships, 'me', 'nguyen').vi, 'Bác')
+})
